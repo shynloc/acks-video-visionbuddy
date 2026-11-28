@@ -1,16 +1,67 @@
-# VisionBuddy 视频素材库
+# VisionBuddy · 给口播配画面
 
-VisionBuddy 1.3.1 收录 108 个动效、15 个演示、35 个 3D 物件、57 款贴纸、12 个 SVG 图标、21 种网页设计或口播版式、6 组界面组件、22 套配色和 3 套口播搭配。选好后可直接试看，点「复制到稿件」生成带素材编号的画面标注。
+[![VisionBuddy 独立 Skill 与口播视觉素材库](docs/media/cover.jpg)](https://videobuddy.acks.com.cn/desk/)
 
-[在线素材册](https://videobuddy.acks.com.cn/visual/index.html) · [GitHub 离线包](https://github.com/shynloc/acks-video-visionbuddy/releases) · [配套口播导演工作台](https://github.com/shynloc/talking-head-studio/releases)
+<p>
+  <a href="https://github.com/shynloc/acks-video-visionbuddy/releases/tag/skill-v1.4.0"><img src="docs/media/skill.png" height="25" alt="Skill v1.4.0"></a>
+  <a href="https://github.com/shynloc/acks-video-visionbuddy/releases/tag/v1.3.1"><img src="docs/media/library.png" height="25" alt="Library v1.3.1"></a>
+  <a href="https://github.com/shynloc/acks-video-visionbuddy/blob/main/SKILL.md"><img src="docs/media/export.png" height="25" alt="Export PNG / MOV"></a>
+  <a href="https://github.com/shynloc/acks-video-visionbuddy/actions/workflows/visionbuddy-pair.yml"><img alt="两个仓库的素材兼容性检查" src="https://github.com/shynloc/acks-video-visionbuddy/actions/workflows/visionbuddy-pair.yml/badge.svg?branch=main"></a>
+</p>
 
-[在线给口播配画面](https://videobuddy.acks.com.cn/desk/)支持口播稿、SRT 或配套原片试看，可保存审核工程和导出可编辑源件。
+一条口播已经剪好，讲到“取下密封圈”时，还缺一个让人看懂的画面。把稿件或 SRT 交给 VisionBuddy，**逐句试看、换素材、改文字**，把采用的画面导成透明动画，带回自己的剪辑软件。
 
-[网页版我的素材](https://videobuddy.acks.com.cn/my-assets/)可导入、试看、换版和修改登记。原件及历史版本保存在当前浏览器，可以逐版下载原件。
+**[在线给口播配画面](https://videobuddy.acks.com.cn/desk/)**　·　**[下载独立 Skill ZIP](https://github.com/shynloc/acks-video-visionbuddy/releases/download/skill-v1.4.0/visionbuddy-skill-v1.4.0.zip)**　·　[逛在线素材册](https://videobuddy.acks.com.cn/visual/index.html)
+
+## 同一句讲解，可以怎样演示？
+
+下面三款动图取自 Skill 实际生成的预览。拆密封罐可以把拆卸顺序画出来，解释降噪可以并排比较两段波形，讲上传完成可以让进度和勾选状态依次出现。
+
+[![三款库内搭配的实际动画，依次展示拆卸密封圈、对比声音和上传完成](docs/media/motion-samples.gif)](https://videobuddy.acks.com.cn/visual/index.html)
+
+公共库 **1.3.1** 包含 **108 个动效、15 个演示、35 个 3D 物件、57 款贴纸和 22 套配色**。在素材册里可以按用途搜索，也能按固定编号找到同一件素材、切换配色，再把选好的搭配复制到稿件里。
+
+## 从一句话到一组透明素材
+
+1. **放入稿件或字幕。** 有粗剪和 SRT 时可以一起导入，边看原片边挑画面。
+2. **决定这一段看谁。** 选人物为主、演示为主，或两种穿插。比如告诉助手“开场和结尾看我，讲旋钮时看演示”，再逐句调整。
+3. **只导出采用的画面。** 导出 ZIP 可保留可编辑源件、原句和时间清单。本机准备好渲染组件后，可附透明 PNG 或 ProRes 4444 MOV。
+
+![逐句试看界面，左边选原句，右边预览麦克风演示及人物小窗，底部可导出已采用的素材](docs/media/review.webp)
+
+想看它怎样出现在成片里？[观看 Deecy 的 90 秒案例](https://dshdisk.acks.com.cn/releases/creator-skills/2026-11/index.html#case)。素材可独立用于剪辑，也可交给 [Talking Head Studio](https://github.com/shynloc/talking-head-studio) 在时间线里按原句或时间码摆放。
+
+## 把自己的素材也用起来
+
+[网页版「我的素材」](https://videobuddy.acks.com.cn/my-assets/) 可以导入原件、试看、换版、修改登记。原件和版本历史保存在**当前浏览器**，每个版本都可以单独下载。下图把同一只麦克风换了配色，第一版仍可从版本菜单找回。
+
+![网页版我的素材，同一件桌面麦克风的第二版预览、版本选择及登记信息](docs/media/personal-library.webp)
+
+本机 Skill 还支持保存审核工程与分享素材包。已经采用的个人素材会锁定具体版本，换一版素材后，旧工程仍能找到当时用的画面。
+
+## 安装与第一次使用
+
+**[独立 Skill 1.4.0](https://github.com/shynloc/acks-video-visionbuddy/releases/tag/skill-v1.4.0)** 已经带有公共素材库 **1.3.1**。下载 `visionbuddy-skill-v1.4.0.zip`，解压到 `~/.codex/skills/` 或当前项目的 `.agents/skills/`，确认能看到 `visionbuddy/SKILL.md`。重新打开 Codex 对话，可以直接这样说。
+
+> 用 `$visionbuddy` 给这份 SRT 配画面。“打开盖子，再取下密封圈”这句用演示为主，其他段落你判断。先给我看小样。
+
+也可以在解压后的 `visionbuddy` 目录直接运行下面的命令。macOS 可使用 `python3`。
+
+```bash
+python -X utf8 visionbuddy.py find "拆洗密封罐"
+python -X utf8 visionbuddy.py preview KIT-001 --output preview.html
+```
+
+[Skill 下载与 SHA-256](https://github.com/shynloc/acks-video-visionbuddy/releases/tag/skill-v1.4.0) · [仅下载离线素材册 1.3.1](https://github.com/shynloc/acks-video-visionbuddy/releases/tag/v1.3.1) · [文件站备用下载](https://dshdisk.acks.com.cn/releases/creator-skills/2026-11/index.html#buddy-dl)
+
+## 操作手册与技术参考
+
+<details>
+<summary><strong>整片构图、网页风格与配色</strong></summary>
 
 ## 给已有粗剪选择画面主次
 
-从当前源码启动独立 Skill，把粗剪和配套 SRT 交给助手，可以选择人物为主、演示为主，或让两种画面穿插。例如：“开头看我，中间演示怎么导入，结尾回到我，其他你来定。”在逐句审核页可以改某一句，也可以让它重新跟随整片安排。保存审核工程会记住选择；导出的素材包含原句、可用时间码和每段的摆放方式，可以交给剪辑师或导入口播导演工作台。
+启动 1.4.0 独立 Skill，把粗剪和配套 SRT 交给助手，可以选择人物为主、演示为主，或让两种画面穿插。例如：“开头看我，中间演示怎么导入，结尾回到我，其他你来定。”在逐句审核页可以改某一句，也可以让它重新跟随整片安排。保存审核工程会记住选择；导出的素材包含原句、可用时间码和每段的摆放方式，可以交给剪辑师或导入口播导演工作台。
 
 ## 网页风格与配色
 
@@ -21,6 +72,11 @@ VisionBuddy 1.3.1 收录 108 个动效、15 个演示、35 个 3D 物件、57 �
 打开「找一套口播搭配」，输入「文件传好了」「前后对比」或「怎么拆」即可找到可调整的小样。可改字、换动作或贴纸，暂停或看结束帧。接入 VisionBuddy 1.3.1 需要工作台 V3.20.1 或更新版本。可在工作台用本机截图或两段录音生成透明小样，采用时锁定的旧素材版本继续可用。
 
 「整站设计」可搜索和打开条目，「界面组件」可试交互并保存 HTML，「图标与插画」附带来源和许可。Tabler 图标的 MIT 声明随 SVG 原件分发。
+
+</details>
+
+<details>
+<summary><strong>离线素材册、Skill 安装与 CLI 导出</strong></summary>
 
 ## 离线使用
 
@@ -60,6 +116,10 @@ python -X utf8 visionbuddy.py export OBJ-017@PAL-013 --output 麦克风.zip
 
 命令输出为 UTF-8 JSON，根字段 `schemaVersion`、`skillVersion` 和 `libraryRelease` 适用于所有命令。`find` 的 `matches` 含稳定编号和 `previewPath`，`show` 的 `asset` 还含元数据、可用配色和相对 Skill 根目录的素材文件路径。`license` 返回按编号索引的授权记录，`null` 表示目录没有单独声明。可预期的运行错误以非零退出码和 `error` 返回。
 
+</details>
+
+<details>
+<summary><strong>逐句配画面、审核选项与时间码</strong></summary>
 
 ## 给口播配画面
 
@@ -89,6 +149,10 @@ python -X utf8 visionbuddy.py plan-export 审核稿.json --review 审核选择.j
 
 `plan` 返回 `visionbuddy-plan/1`，每行有原句、原始时间码、稿内标注、推荐理由和备选版本。`--choice` 从 0 开始。经审核后可填写选择，例如 `{"r0002":{"state":"adopted","choice":1},"r0005":{"state":"skipped"}}`。有时间码时，可加 `start`、`end`（秒）、`side`（`left` 或 `right`）和 `scale`（0.20 到 0.65）。批量导出也支持 `--media png` 或 `--media source`。
 
+</details>
+
+<details>
+<summary><strong>个人素材版本、工程迁移与分享</strong></summary>
 
 ## 我的素材
 
@@ -113,12 +177,11 @@ python -X utf8 visionbuddy.py preview MY-57B15EAD01@V0001 --output 原版试看.
 python -X utf8 visionbuddy.py plan-export 审核工程.json --output 口播素材包.zip
 ```
 
-
 ## 迁移审核工程与分享素材
 
 「保存审核工程」生成可恢复的 ZIP，含原句、审核选择和当前方案引用的个人版本。可在没有原个人库的电脑打开。旧 JSON 仍可从「打开审核工程」读取。ZIP 默认保留原片关联信息，换机后重新选本机原片即可继续试看。已采用素材的导出 ZIP 同时可供 VisionBuddy 恢复和工作台导入。
 
-工作台开发版的「时间线」内选择「导入 VisionBuddy」，用带 PNG 或 MOV 的素材 ZIP 检查摆放，再加入草稿。工作台按保留的原片片段换算时间码，跨剪点时会按片段保留透明动画的播放位置。需要按原句定位时可在导入面板切换。重复导入会显示当前已在时间线的画面。
+工作台 3.22.0 的「时间线」内选择「导入 VisionBuddy」，用带 PNG 或 MOV 的素材 ZIP 检查摆放，再加入草稿。工作台按保留的原片片段换算时间码，跨剪点时会按片段保留透明动画的播放位置。需要按原句定位时可在导入面板切换。重复导入会显示当前已在时间线的画面。
 
 在「我的素材」中勾选素材，再点「保存已选素材」。对方用「导入素材分享包」恢复。包包含所选版本的原件、预览和登记。相同版本可复用，本机与包内同编号同版本内容冲突时会为导入内容建立独立编号。
 
@@ -129,6 +192,11 @@ python -X utf8 visionbuddy.py my-share MY-57B15EAD01@V0001 --output 分享素材
 python -X utf8 visionbuddy.py my-receive 分享素材.zip
 ```
 
+</details>
+
+<details>
+<summary><strong>构建、校验和兼容性检查</strong></summary>
+
 ## 构建
 
 在代码目录运行 `python tools/release.py --output dist`。输出包括离线 ZIP、版本清单和 SHA-256。验证下载的 ZIP 可运行 `python tools/release.py --verify dist/visionbuddy-v1.3.1.zip`。
@@ -138,4 +206,5 @@ python -X utf8 visionbuddy.py my-receive 分享素材.zip
 运行 `python serve.py --port 8772` 可以在本机打开网站。静态文件与组合 PNG 通过同一端口提供服务，`/latest.json` 指出当前发布版本。发布基线与文件校验值记录在清单中。
 
 两仓库的 GitHub Actions 核对兼容版本、共用渲染文件和素材入口，生产站每五分钟检查公开发行。配套工作台的 Skill ZIP 就绪后，服务校验素材包并在临时端口试启动，随后更新公网版本。旧版本保留供已有工程调用。
-面向口播创作者的视频素材库，提供动效、贴纸、3D 物件、网页风格与配色。
+
+</details>
