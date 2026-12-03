@@ -16,6 +16,17 @@
       <h1>给口播<span>配画面</span></h1>
       <p>从原句找到值得配图的地方，试看后把采用的画面一起带走。</p>
     </div>
+    <details class="intake cue-library">
+      <summary>按一句口播找画面</summary>
+      <div class="intake-body">
+        <form id="cue-form">
+          <label for="cue-query">口播原句、素材风格或案例名</label>
+          <div class="cue-search"><input id="cue-query" type="search" maxlength="2000" placeholder="例如：再靠近一点，看清表面的编织纹路">
+            <button class="primary" type="submit">查做法</button><button id="cue-browse" type="button">浏览全部</button></div>
+        </form>
+        <p id="cue-status" role="status"></p><div id="cue-results"></div>
+      </div>
+    </details>
     <label class="composition-choice">你希望观众主要看什么？
       <select id="composition"><option value="presenter">人物画面为主，演示动画为辅</option><option value="demo">演示动画为主，人物画面为辅</option><option value="mixed">两种穿插，按段落切换</option></select>
     </label>
@@ -81,6 +92,7 @@
             <iframe id="overlay" title="透明画面小样" sandbox="allow-scripts" hidden></iframe>
           </div>
           <div class="proof-content">
+            <div id="row-cue"></div>
             <div id="choices" class="choices" aria-label="画面版本"></div>
             <label id="row-direction-field" hidden>这句主要看什么
               <select id="row-direction"><option value="">跟随整片安排</option><option value="presenter">人物为主</option><option value="demo">演示为主</option></select>

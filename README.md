@@ -121,6 +121,19 @@ python -X utf8 visionbuddy.py export OBJ-017@PAL-013 --output 麦克风.zip
 <details>
 <summary><strong>逐句配画面、审核选项与时间码</strong></summary>
 
+## 按一句口播找画面
+
+在配画面页展开「按一句口播找画面」。试着输入“我指的是上下这两片”和“再靠近一点看编织纹路”。前一句需要沿实物描边，后一句需要从实拍取局部，用放大窗跟着纹理走。每条做法列出画面、动作落点、可复制的制作提示词和来源案例。
+
+```sh
+python -X utf8 visionbuddy.py cues "再靠近一点看编织纹路"
+python -X utf8 visionbuddy.py cues "纸雕"
+python -X utf8 visionbuddy.py cues CUE-013
+python -X utf8 visionbuddy.py plan --srt 粗剪.srt --composition mixed --output 配画面.json
+```
+
+单独运行 `cues` 可列出全部 28 条。整稿审核会在对应原句显示制作参考。公共素材和个人素材仍可按原有编号试看、采用、导出。[从口播到出片的 20 个案例](docs/口播配画面案例手册.md)
+
 ## 给口播配画面
 
 Windows 可双击独立包里的「配画面.cmd」，macOS 可运行 `sh 配画面.command`。也可执行 `python -X utf8 visionbuddy.py serve --desk --open`，或从本机素材册点「给口播配画面」。

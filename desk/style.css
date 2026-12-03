@@ -34,6 +34,15 @@ h3 { font: 800 23px/1.35 var(--display); overflow-wrap: anywhere; }
 summary { padding: 13px 20px; cursor: pointer; font-weight: 750; }
 summary span { color: var(--muted); font-size: 13px; margin-left: 10px; font-weight: 400; }
 .intake-body { padding: 2px 20px 19px; }
+.cue-library { margin-bottom: 16px; }
+.cue-search { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.cue-search input { flex: 1 1 17em; min-width: 0; padding: 8px; border: 1px solid var(--rule); border-radius: 7px; }
+.cue-card { margin: .8em 0; border-top: 1px solid var(--rule); }
+.cue-card summary { padding: 10px 0; color: var(--blue); }
+.cue-card dl { margin: 0 0 .8em; }
+.cue-card dt { margin-top: .5em; font-weight: 700; }
+.cue-card dd { margin: .1em 0; overflow-wrap: anywhere; }
+#cue-results > button { margin: 4px; }
 .mode { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
 button { cursor: pointer; border: 1px solid #ab9984; color: var(--ink); background: transparent; border-radius: 7px; min-height: 38px; padding: 7px 13px; font-weight: 650; }
 button:hover:not(:disabled) { background: #f7e6cf; }

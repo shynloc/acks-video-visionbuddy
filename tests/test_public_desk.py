@@ -70,6 +70,13 @@ class PublicDeskTest(unittest.TestCase):
         self.assertEqual(timeline["rows"][0]["state"], "adopted")
         self.assertEqual(timeline["rows"][0]["assetRefs"]["objects"], "OBJ-017")
 
+    def test_cue_lookup_and_plan_use_one_library(self):
+        quote = "光线一变，皮革上的纹路更清楚了。"
+        lookup = json.loads(self.request("/api/desk/cues", {"query": quote}))
+        plan = json.loads(self.request("/api/desk/plan", {"source": {"kind": "script", "text": quote}}))
+        self.assertEqual(lookup["matches"][0], plan["rows"][0]["cueRecipe"])
+        self.assertIn(b'cue-form', self.request("/desk/"))
+
     def test_srt_and_public_boundary(self):
         srt = {"kind": "srt", "text": "1\n00:00:01,250 --> 00:00:04,000\n打开麦克风。\n"}
         plan = json.loads(self.request("/api/desk/plan", {"source": srt}))

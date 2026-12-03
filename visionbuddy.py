@@ -15,8 +15,9 @@ import webbrowser
 
 import serve
 import skill_catalog as catalog
+import cue_library
 
-SKILL_VERSION = "1.4.0"
+SKILL_VERSION = "1.5.0"
 SCHEMA_VERSION = 1
 SELECTION_SCRIPT = """
 <script>
@@ -110,6 +111,9 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="command", required=True)
     commands.add_parser("status", help="版本、素材类别和可选工具")
+    cues = commands.add_parser("cues", help="按口播原句、风格或案例查画面、动作与制作提示词")
+    cues.add_argument("query", nargs="?", help="无查询时列出全部做法")
+    cues.add_argument("--limit", type=int, default=5)
     find = commands.add_parser("find", help="按名称、用途、中文短句或编号查素材")
     find.add_argument("query")
     find.add_argument("--kind", choices=(*catalog.GROUPS, "personal"))
@@ -170,6 +174,8 @@ def run(args):
     import personal_store as own
 
     command = args.command
+    if command == "cues":
+        return cue_library.lookup(args.query, args.limit)
     if command.startswith("my-"):
         return run_personal(args)
     if command == "status":

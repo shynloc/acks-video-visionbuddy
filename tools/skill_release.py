@@ -23,7 +23,8 @@ PERSONAL_SKILL = REVIEW_SKILL + (
     "personal_store.py", "personal_media.py", "personal_render.py", "personal_web.py", "personal_cli.py",
     "desk/my-assets.html", "desk/my-assets.css", "desk/my-assets.js",
 )
-SKILL_FILES = PERSONAL_SKILL + ("portable_bundle.py",)
+PORTABLE_SKILL = PERSONAL_SKILL + ("portable_bundle.py",)
+SKILL_FILES = PORTABLE_SKILL + ("cue_library.py", "desk/cue-library.json", "docs/口播配画面案例手册.md")
 
 
 def member(name):
@@ -46,7 +47,8 @@ def verify(path):
         if info["libraryRelease"] != manifest["libraryRelease"]:
             raise ValueError("Skill 包的版本记录不一致。")
         members = {**manifest["files"], **info["runtime"]}
-        layouts = {"1.0.0": FIRST_SKILL, "1.1.0": REVIEW_SKILL, "1.2.0": PERSONAL_SKILL, "1.3.0": SKILL_FILES, SKILL_VERSION: SKILL_FILES}
+        layouts = {"1.0.0": FIRST_SKILL, "1.1.0": REVIEW_SKILL, "1.2.0": PERSONAL_SKILL,
+                   "1.3.0": PORTABLE_SKILL, "1.4.0": PORTABLE_SKILL, SKILL_VERSION: SKILL_FILES}
         required = RUNTIME_FILES + layouts.get(info["skillVersion"], ())
         if set(info["runtime"]) != set(required):
             raise ValueError("Skill 包缺少运行文件。")

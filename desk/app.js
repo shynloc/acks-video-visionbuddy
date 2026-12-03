@@ -247,10 +247,79 @@ function statusControls(row, candidate) {
   $('review-actions').hidden = !candidate
 }
 
+function cueCard(recipe, open) {
+  const card = element('details', '', 'cue-card')
+  card.open = open
+  card.append(element('summary', recipe.title))
+  const list = element('dl')
+  for (const [label, value] of [
+    ['适用句示例', recipe.example], ['素材风格', recipe.style], ['配什么画面', recipe.visual],
+    ['怎么动', recipe.motion], ['制作提示词', recipe.prompt],
+    ['案例', recipe.case.title + ' · ' + recipe.case.evidence], ['从口播到出片', recipe.case.workflow]
+  ]) {
+    list.append(element('dt', label), element('dd', value))
+  }
+  if (recipe.assetRefs) {
+    list.append(element('dt', '可用公共素材'), element('dd',
+      Object.entries(recipe.assetRefs).map(([id, name]) => id + ' ' + name).join(' · ')))
+  }
+  const copy = element('button', '复制制作提示词')
+  copy.type = 'button'
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(recipe.prompt)
+      copy.textContent = '已复制'
+    } catch {
+      const field = element('textarea')
+      field.value = recipe.prompt
+      field.readOnly = true
+      field.setAttribute('aria-label', '可复制的制作提示词')
+      copy.replaceWith(field)
+      field.select()
+    }
+  }
+  card.append(list, copy)
+  return card
+}
+
+let cueRequest = 0
+async function lookupCue(query) {
+  const ticket = ++cueRequest
+  const results = $('cue-results')
+  results.replaceChildren()
+  message('cue-status', '正在查询…')
+  try {
+    const response = await request('cues', { query })
+    const data = await response.json()
+    if (ticket !== cueRequest) return
+    if (data.entries) {
+      for (const entry of data.entries) {
+        const button = element('button', entry.title)
+        button.type = 'button'
+        button.onclick = () => { $('cue-query').value = entry.title; lookupCue(entry.id) }
+        results.append(button)
+      }
+      message('cue-status', '共 ' + data.entries.length + ' 条做法，选一条查看。')
+    } else {
+      data.matches.forEach((item, i) => results.append(cueCard(item, i === 0)))
+      message('cue-status', data.matches.length ? '找到 ' + data.matches.length + ' 条做法。' :
+        '还没有匹配的案例。可以换成具体动作或部件名称，也可以浏览全部。')
+    }
+  } catch (error) {
+    if (ticket === cueRequest) message('cue-status', error.message, true)
+  }
+}
+
+$('cue-form').onsubmit = event => {
+  event.preventDefault()
+  lookupCue($('cue-query').value.trim() || null)
+}
+$('cue-browse').onclick = () => lookupCue(null)
+
 function lineList() {
   if (!plan) return
   const list = $('lines')
-  const visible = plan.rows.filter(row => row.mode !== 'plain' || $('show-plain').checked || selected === row.id)
+  const visible = plan.rows.filter(row => row.cueRecipe || row.mode !== 'plain' || $('show-plain').checked || selected === row.id)
   const elements = []
   for (const row of visible) {
     const button = element('button', '', 'line')
@@ -259,7 +328,7 @@ function lineList() {
     button.setAttribute('aria-pressed', String(row.id === selected))
     const meta = element('span', '', 'line-meta')
     const state = rowState(row)
-    const label = element('span', states[state], 'state')
+    const label = element('span', state === 'plain' && row.cueRecipe ? '有制作参考' : states[state], 'state')
     label.dataset.state = state
     meta.append(element('time', timelineText(row), 'stamp'), label)
     if (plan.source.composition === 'mixed' || decision(row).composition) {
@@ -304,7 +373,9 @@ async function selectRow(id, listFocus = false) {
   message('review-status')
   $('proof-time').textContent = row ? timelineText(row) : ''
   $('proof-quote').textContent = row?.quote || '选择一句查看'
-  $('proof-reason').textContent = candidate?.versionReason || row?.reason || (row ? '此句保留口播。' : '')
+  $('proof-reason').textContent = candidate?.versionReason || row?.reason ||
+    (row?.cueRecipe ? '可按下方做法准备素材。' : row ? '此句保留口播。' : '')
+  $('row-cue').replaceChildren(...(row?.cueRecipe ? [cueCard(row.cueRecipe, !candidate)] : []))
   $('choices').replaceChildren()
   $('placement').hidden = !candidate || !row.time
   $('relink-video').hidden = !relinkAvailable() || matchesRecording()
@@ -375,7 +446,7 @@ function loadPlan(value, prior = {}, active = null, videoID = null) {
   $('composition').value = plan.source.composition || 'presenter'
   recording = videoID
   decisions = prior
-  const choices = plan.rows.filter(row => row.mode !== 'plain')
+  const choices = plan.rows.filter(row => row.cueRecipe || row.mode !== 'plain')
   const row = choices.find(item => item.candidates.length) || choices[0]
   $('review').hidden = false
   $('intake').open = false

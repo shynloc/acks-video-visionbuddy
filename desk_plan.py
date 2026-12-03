@@ -5,6 +5,7 @@ from functools import lru_cache
 import re
 
 import desk_inputs as inputs
+import cue_library
 import personal_store as personal
 import serve
 import skill_catalog as catalog
@@ -401,6 +402,10 @@ def build(source, *, fresh=False, public_only=False):
         if accepted >= limit:
             break
     for row in rows:
+        if not row["notes"]:
+            matches = cue_library.search(row["quote"], limit=1, spoken_only=True)
+            if matches:
+                row["cueRecipe"] = matches[0]
         row["suggestedComposition"] = suggest_composition(row)
         direction = row_composition(source.get("composition"), row, {})
         if direction == "demo":

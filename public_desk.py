@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from zipfile import BadZipFile, ZipFile
 
 import desk_plan as planner
+import cue_library
 import desk_server as http
 from portable_bundle import MANIFEST, PROJECT, PROJECT_FILE, read_struct, save_project, validate_project_shape
 
@@ -23,7 +24,7 @@ PERSONAL_PAGES = {
     "/my-assets/browser.js": ("browser-assets.js", "text/javascript"),
     "/my-assets/style.css": ("my-assets.css", "text/css"),
 }
-POSTS = {"plan", "preview", "save-project", "open-project", "export"}
+POSTS = {"cues", "plan", "preview", "save-project", "open-project", "export"}
 CAPACITY = BoundedSemaphore(4)
 INPUT_LIMIT = 2 * 1024**2
 EXPORT_LIMIT = 15
@@ -129,6 +130,8 @@ def post(handler):
                 raise ValueError("审核工程读取中断。")
             return http.json_response(handler, open_project(raw))
         data = http.read_json(handler)
+        if path == "cues":
+            return http.json_response(handler, cue_library.lookup(data.get("query")))
         plan = planner.build(data.get("source"), fresh=path == "plan" and data.get("fresh") is True, public_only=True)
         if path == "plan":
             return http.json_response(handler, plan)

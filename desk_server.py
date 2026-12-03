@@ -9,6 +9,7 @@ from threading import Lock
 from urllib.parse import parse_qs, quote, urlsplit
 
 import desk_inputs as inputs
+import cue_library
 import desk_plan as planner
 from skill_catalog import ROOT
 
@@ -143,7 +144,7 @@ def export_response(handler, data, draft=False):
 def post(handler):
     parsed = urlsplit(handler.path)
     path = parsed.path.removeprefix("/api/desk/")
-    if parsed.path != "/api/desk/" + path or path not in ("plan", "preview", "transcribe", "export", "save-project", "open-project"):
+    if parsed.path != "/api/desk/" + path or path not in ("cues", "plan", "preview", "transcribe", "export", "save-project", "open-project"):
         return handler.send_error(404)
     if not same_origin(handler, write=True):
         return json_response(handler, {"error": "请从本机配画面页面提交。"}, 403)
@@ -165,6 +166,8 @@ def post(handler):
                     json_response(handler, restore(archive, PROJECT))
         else:
             data = read_json(handler)
+            if path == "cues":
+                return json_response(handler, cue_library.lookup(data.get("query")))
             plan = planner.build(data.get("source"), fresh=path == "plan" and data.get("fresh") is True)
             if path == "plan":
                 json_response(handler, plan)

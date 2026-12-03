@@ -1,3 +1,4 @@
 /site/** -text
 *.py text eol=lf
+SKILL.md text eol=lf
 *.command text eol=lf
