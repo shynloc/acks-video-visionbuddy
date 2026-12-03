@@ -598,6 +598,7 @@ async function exportPack() {
     const result = await request('export', { ...projectState(), media: $('export-media').value })
     download(await result.blob(), 'VisionBuddy-口播素材包.zip')
     message('export-status', '素材包已导出。')
+    $('export-theme').hidden = online
   } catch (error) {
     message('export-status', error.message, true)
   } finally {
@@ -692,7 +693,10 @@ player.addEventListener('timeupdate', paintVideo)
 
 if (online) {
   $('speech-options').hidden = true
-} else fetch('/api/desk/capabilities').then(res => res.json()).then(data => {
+} else {
+  document.querySelector('[data-local-themes]').hidden = false
+}
+if (!online) fetch('/api/desk/capabilities').then(res => res.json()).then(data => {
   const model = $('model')
   model.replaceChildren(...(data.models.length ? data.models.map(name => new Option(name, name)) :
     [new Option('本机暂无模型，请选配套 SRT', '')]))

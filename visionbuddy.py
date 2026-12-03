@@ -17,7 +17,7 @@ import serve
 import skill_catalog as catalog
 import cue_library
 
-SKILL_VERSION = "1.5.0"
+SKILL_VERSION = "1.6.0-preview.1"
 SCHEMA_VERSION = 1
 SELECTION_SCRIPT = """
 <script>
@@ -47,6 +47,9 @@ SELECTION_SCRIPT = """
 
 class LocalGallery(serve.Handler):
     def dispatch(self):
+        import theme_web
+        if theme_web.route(self):
+            return
         url = urlsplit(self.path)
         if url.path.startswith(("/my-assets", "/api/personal/")):
             import personal_web
@@ -77,6 +80,9 @@ class LocalGallery(serve.Handler):
         return super().dispatch()
 
     def do_POST(self):
+        import theme_web
+        if theme_web.route(self):
+            return
         if urlsplit(self.path).path.startswith("/api/personal/"):
             import personal_web
             return personal_web.post(self)
@@ -111,6 +117,10 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="command", required=True)
     commands.add_parser("status", help="版本、素材类别和可选工具")
+    commands.add_parser("themes", help="列出本机已收藏的主题和参考截图")
+    hand = commands.add_parser("theme-handoff", help="按新口播读取一张本机主题的制作单")
+    hand.add_argument("theme")
+    hand.add_argument("--quote", required=True)
     cues = commands.add_parser("cues", help="按口播原句、风格或案例查画面、动作与制作提示词")
     cues.add_argument("query", nargs="?", help="无查询时列出全部做法")
     cues.add_argument("--limit", type=int, default=5)
@@ -134,6 +144,7 @@ def parser():
     server = commands.add_parser("serve", help="启动离线素材册")
     server.add_argument("--port", type=int, default=8772, help="0 为选择可用端口")
     entry = server.add_mutually_exclusive_group()
+    entry.add_argument("--themes", action="store_true", help="看截图、选回做过的本机主题")
     entry.add_argument("--asset", help="打开指定素材")
     entry.add_argument("--desk", action="store_true", help="进入口播稿、SRT 或视频配画面")
     entry.add_argument("--mine", action="store_true", help="打开我的素材")
@@ -174,6 +185,11 @@ def run(args):
     import personal_store as own
 
     command = args.command
+    if command in ("themes", "theme-handoff"):
+        import my_themes
+        if command == "themes":
+            return {"themes": my_themes.listing()}
+        return my_themes.handoff(args.theme, args.quote)
     if command == "cues":
         return cue_library.lookup(args.query, args.limit)
     if command.startswith("my-"):
@@ -203,7 +219,7 @@ def run(args):
             rows = [*ids, *hits][:args.limit]
         return {"query": args.query, "matches": rows}
     if command == "serve":
-        path = "/desk/" if args.desk else "/my-assets/" if args.mine else "/visual/index.html"
+        path = "/themes/" if args.themes else "/desk/" if args.desk else "/my-assets/" if args.mine else "/visual/index.html"
         if args.asset:
             path = browser_path(own.get(args.asset)) if own.CODE.fullmatch(args.asset.strip()) else catalog.browser_path(*catalog.lookup(args.asset))
         with ThreadingHTTPServer(("127.0.0.1", args.port), LocalGallery) as server:

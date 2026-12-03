@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="local-session" content="__LOCAL_SESSION__"><title>我的主题 · VisionBuddy</title>
+<style>
+:root{color-scheme:light;--ink:#202922;--muted:#59665d;--line:#cfcec1;--green:#284c39;--paper:#faf9f4}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#eeeee6;font:15px/1.6 "Microsoft YaHei",sans-serif}
+header,main{width:min(1110px,92vw);margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:30px 0 20px;border-bottom:1px solid var(--line)}h1,h2,h3,p{margin:0}h1{font:600 clamp(32px,5vw,56px)/1.2 Georgia,SimSun,serif;letter-spacing:-.055em}
+main{padding:20px 0 55px}button,a.button{font:inherit;cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px 14px}button.primary{background:var(--green);color:white;border-color:var(--green)}button:disabled{opacity:.55;cursor:wait}
+input,textarea{width:100%;font:inherit;color:inherit;background:white;border:1px solid #aaa99d;border-radius:6px;padding:8px}textarea{resize:vertical}label{display:block;margin:9px 0;font-weight:600}label small,.meta,.note{font-weight:400;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:20px;align-items:start}.card,.panel,dialog{background:var(--paper);border:1px solid var(--line);border-radius:12px}.card{overflow:hidden}.body,.panel,dialog{padding:20px}.card .body{overflow-wrap:anywhere}.strip{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;aspect-ratio:2.45;background:#1a211d}.strip img{width:100%;height:100%;object-fit:contain;min-height:0}.strip img:first-child{grid-row:span 2}.actions,.range{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.range label{flex:1 1 130px}.actions{margin-top:13px}.meta{margin:4px 0 12px}.paths{padding-left:1.3em}.paths code{font-size:12px;overflow-wrap:anywhere;user-select:all}.card p{margin:6px 0}.panel{margin-bottom:20px}.thumbs{display:flex;gap:6px}.thumbs img{width:32%;object-fit:contain}.status{color:var(--green);white-space:pre-wrap}.status[data-error=true]{color:#ac3824}dialog{width:min(620px,94vw);max-height:88vh;color:inherit}dialog::backdrop{background:#18221acf}button:focus-visible,a:focus-visible{outline:3px solid #d7853a}summary{cursor:pointer}.body h3{font-size:21px}a{color:var(--green)}[hidden]{display:none!important}
+</style>
+<header><div><div class="note">VisionBuddy</div><h1>我的主题</h1></div><button id="create">从已有成片收藏</button></header>
+<main><section id="editor" class="panel" hidden><h2>收藏这段画面的风格</h2>
+<form id="form"><div class="range"><label>主题名<input id="name" required maxlength="100"></label><label>来源项目<input id="project" required maxlength="200"></label></div>
+<label>成片的本地路径<input id="movie" required placeholder="粘贴 MP4 或 MOV 文件的完整路径"></label><div class="range"><label>起点（秒）<input id="start" type="number" min="0" step="any" value="0"></label><label>结束（秒）<input id="end" type="number" min="0" step="any" placeholder="原片结尾"></label><button type="button" id="preview">看这段的三张截图</button></div><div id="previewImages" class="thumbs"></div>
+<label>风格提示词 <small>可沿用上一份制作单；留空时，Agent 将按三张截图参考材质、光线和构图。</small><textarea id="style" rows="3" maxlength="5000"></textarea></label>
+<label>动作规律 <small>留空时，Agent 将看片段的起势、停顿和收势。</small><textarea id="motion" rows="2" maxlength="3000"></textarea></label>
+<label>从已有主题制作单带入提示词 <small>可选，读取本机 JSON</small><input type="file" id="importBrief" accept=".json,application/json"></label>
+<label>参考素材 <small>每行一份，填写「用途 | 本地绝对路径」</small><textarea id="references" rows="3"></textarea></label>
+<label><input style="width:auto" type="checkbox" id="keepImages"> 把参考图也保存一份 <small>原图移动后，Agent 仍可读取副本。</small></label>
+<div class="actions"><button class="primary" id="save">保存到我的主题</button><button type="button" id="cancel">取消</button><span id="editStatus" role="status" class="status"></span></div></form></section>
+<p id="status" role="status" class="status"></p><div id="cards" class="grid"></div>
+<dialog id="useDialog"><h2 id="useName"></h2><form id="handoffForm"><label>这次要讲的口播原句<textarea id="quote" rows="3" required maxlength="8000"></textarea></label><div class="actions"><button class="primary">生成 Agent 制作单</button><button id="close" type="button">关闭</button></div></form><div id="out" hidden><label>本地 Agent 制作单<textarea id="payload" readonly rows="8"></textarea></label><div class="actions"><button id="copy">复制给本地 Agent</button><button id="download">下载 JSON</button></div></div><p id="useStatus" role="status" class="status"></p></dialog>
+</main><script>
+const $=id=>document.getElementById(id), query=new URLSearchParams(location.search)
+let active='', packet=null
+const el=(type,txt)=>{const e=document.createElement(type);if(txt)e.textContent=txt;return e}
+function message(id,text='',error=false){$(id).textContent=text;$(id).dataset.error=error}
+async function api(path,data){const opts=data?{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Token':document.querySelector('[name="local-session"]').content},body:JSON.stringify(data)}:{};const res=await fetch(path,opts), result=await res.json();if(!res.ok||result.error)throw Error(result.error||'读取失败');return result}
+function begin(){ $('editor').hidden=false;$('editor').scrollIntoView();$('name').focus() }
+$('create').onclick=begin;$('cancel').onclick=()=>{$('editor').hidden=true}
+function fields(){const data=Object.fromEntries(['name','project','movie','start','end','style','motion'].map(k=>[k,$(k).value.trim()]));data.movie=data.movie.replace(/^"|"$/g,'');return data}
+function pics(node,images,times){node.replaceChildren(...images.map((src,i)=>{const im=el('img');im.src=src;im.alt='片段 '+times[i].toFixed(2)+' 秒';return im}))}
+for(const k of ['movie','start','end'])$(k).oninput=()=>$('previewImages').replaceChildren()
+$('importBrief').onchange = async event => {
+  const file = event.target.files[0]
+  if (!file) return
+  try {
+    if (file.size > 512000) throw Error('请选择主题制作单 JSON。')
+    const brief = JSON.parse((await file.text()).replace(/^\uFEFF/,''))
+    if (brief.format !== 'visionbuddy-theme-handoff/1' || typeof brief.style !== 'string' || typeof brief.motion !== 'string') throw Error('请选择从「我的主题」导出的制作单。')
+    $('style').value = brief.style
+    $('motion').value = brief.motion
+    message('editStatus','已带入风格与动作，可继续修改。')
+  } catch (error) { message('editStatus', error.message, true) }
+  event.target.value = ''
+}
+$('preview').onclick=async()=>{const b=$('preview');b.disabled=true;message('editStatus','正在读取成片截图…');try{const v=await api('/api/themes/preview',fields());pics($('previewImages'),v.images,v.times);message('editStatus')}catch(e){message('editStatus',e.message,true)}finally{b.disabled=false}}
+function card(t){const box=el('article');box.className='card';box.dataset.theme=t.id;const strip=el('div');strip.className='strip';pics(strip,t.images,t.times);const b=el('div');b.className='body';const info=el('p',t.project+' · '+t.start.toFixed(2)+'–'+t.end.toFixed(2)+' 秒');info.className='meta';
+ const refs=el('details'),sum=el('summary','本地参考素材路径（'+(t.references.length+1)+'）'),ul=el('ul');ul.className='paths';for(const r of [{role:'原动作片段',path:t.movie},...t.references]){const li=el('li');li.append(el('strong',r.role+' '),el('code',r.path));ul.append(li)}refs.append(sum,ul);
+ const use=el('button','用这个主题做新片段');use.className='primary';use.onclick=()=>{active=t.id;packet=null;$('out').hidden=true;$('useName').textContent=t.name;message('useStatus');$('useDialog').showModal();$('quote').focus()};const actions=el('div');actions.className='actions';actions.append(use);b.append(el('h3',t.name),info,el('strong','风格提示词'),el('p',t.style),el('strong','动作规律'),el('p',t.motion),refs,actions);box.append(strip,b);return box}
+async function load(){const v=await api('/api/themes/list');$('cards').replaceChildren(...v.items.map(card));message('status',v.items.length?'':'你保存的项目风格会出现在这里。')}
+$('form').onsubmit = async event => {
+  event.preventDefault()
+  $('save').disabled = true
+  message('editStatus', '正在保存主题和截图…')
+  try {
+    const data = fields()
+    data.keepImages = $('keepImages').checked
+    data.references = $('references').value.split(/\n/).map(s => s.trim()).filter(Boolean).map(line => {
+      const split = line.indexOf('|')
+      if (split < 1) throw Error('参考素材请按「用途 | 路径」填写')
+      return {role:line.slice(0,split).trim(), path:line.slice(split+1).trim().replace(/^"|"$/g,'')}
+    })
+    await api('/api/themes/save', data)
+    if (query.has('project') && query.has('media')) {
+      localStorage.setItem('studio-theme-offer/'+query.get('project')+'/'+query.get('media'), 'saved')
+    }
+    for (const key of ['project','media','capture']) query.delete(key)
+    history.replaceState(null,'','/themes/')
+    $('editor').hidden = true
+    $('form').reset()
+    $('previewImages').replaceChildren()
+    message('editStatus')
+    await load()
+    message('status','已保存到我的主题。')
+  } catch (err) { message('editStatus', err.message, true) }
+  finally { $('save').disabled = false }
+}
+$('close').onclick=()=>$('useDialog').close();$('quote').oninput=()=>{packet=null;$('out').hidden=true;message('useStatus')}
+async function buildHandoff() {
+  packet = await api('/api/themes/handoff', {id:active, quote:$('quote').value})
+  $('payload').value = JSON.stringify(packet, null, 2)
+  $('out').hidden = false
+  message('useStatus', '本地参考文件均可读取。')
+  const missing = packet.references.filter(ref => !ref.available)
+  if (missing.length) message('useStatus', '部分参考文件已移动。已保存的截图可继续使用。', true)
+  for (const ref of missing) {
+    if (ref.referenceIndex === undefined) continue
+    const label = el('label', '重新定位 · '+ref.role)
+    const input = el('input')
+    input.placeholder = ref.path
+    const button = el('button','使用新路径')
+    button.type = 'button'
+    button.onclick = async () => {
+      try {
+        await api('/api/themes/relink', {id:active, index:ref.referenceIndex, path:input.value.trim().replace(/^"|"$/g,'')})
+        await load()
+        await buildHandoff()
+      } catch (error) { input.setCustomValidity(error.message); input.reportValidity() }
+    }
+    input.oninput = () => input.setCustomValidity('')
+    label.append(input, button)
+    $('useStatus').append(label)
+  }
+}
+$('handoffForm').onsubmit = async event => {
+  event.preventDefault()
+  try { await buildHandoff() }
+  catch (error) { message('useStatus', error.message, true) }
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('payload').value);message('useStatus','制作单已复制。')}catch{$('payload').select();message('useStatus','已选中制作单，可手动复制。')}}
+$('download').onclick=()=>{if(!packet)return;const url=URL.createObjectURL(new Blob([$('payload').value],{type:'application/json'}));const a=el('a');a.href=url;a.download=active+'-制作单.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+async function init(){await load();if(query.has('capture'))begin();if(query.has('project')&&query.has('media')){const p=await api('/api/project?id='+encodeURIComponent(query.get('project')));const m=p.media.find(x=>x.id===query.get('media'));if(!m)throw Error('工程中找不到这份成片。');$('name').value=p.title;$('project').value=p.title;$('movie').value=m.path;const used=new Set((p.timeline?.clips||[]).filter(c=>c.enabled!==false&&!c.orphaned).map(c=>c.asset_id));$('references').value=(p.assets||[]).filter(a=>used.has(a.id)&&a.path).slice(0,24).map(a=>(a.name||'采用的素材')+' | '+a.path).join('\n');begin()}}
+init().catch(e=>message('status',e.message,true))
+</script></html>
